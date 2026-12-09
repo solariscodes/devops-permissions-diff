@@ -16,6 +16,9 @@ $UsuarioNovo      = 'COLOQUE_O_UPN_NOVO'        # ex: new.user@example.com
 $Org              = 'https://dev.azure.com/COLOQUE_A_ORG'
 $IncluirAzureRbac = $false                      # $true tambem compara Azure RBAC (lento)
 $SaidaCsv         = ''                          # ex: 'C:\Temp\diff.csv' (vazio = nao gera)
+$OrigemGrupos     = 'vsts'                      # 'vsts' = so grupos do Azure DevOps (poucos)
+                                                # 'aad'  = so grupos do Entra ID (muitos)
+                                                # 'todas' = tudo
 # ==============================================================
 
 if (($UsuarioAntigo + $UsuarioNovo + $Org) -match 'COLOQUE_') {
@@ -50,6 +53,7 @@ function Get-DadosUsuario {
         Projetos       = @()
         Grupos         = @()
         Extensoes      = @()
+        ContagemPorOrigem = ''
     }
 
     $u = Invoke-AzJson @('devops','user','show','--user',$Upn,'--org',$Org)
@@ -72,10 +76,14 @@ function Get-DadosUsuario {
     $m = Invoke-AzJson @('devops','security','group','membership','list',
                          '--id',$u.user.descriptor,'--relationship','memberof','--org',$Org)
     if ($m) {
-        $res.Grupos = @($m.PSObject.Properties | ForEach-Object {
+        $todos = @($m.PSObject.Properties | ForEach-Object {
             $g = $_.Value
-            if ($g.principalName) { $g.principalName } else { $g.displayName }
-        } | Sort-Object -Unique)
+            $nome = if ($g.principalName) { $g.principalName } else { $g.displayName }
+            [pscustomobject]@{ Origem = [string]$g.origin; Nome = $nome }
+        })
+        $res.ContagemPorOrigem = ($todos | Group-Object Origem | ForEach-Object { '{0}={1}' -f $_.Name, $_.Count }) -join ', '
+        if ($OrigemGrupos -ne 'todas') { $todos = @($todos | Where-Object { $_.Origem -eq $OrigemGrupos }) }
+        $res.Grupos = @($todos | ForEach-Object { '[{0}] {1}' -f $_.Origem, $_.Nome } | Sort-Object -Unique)
     }
     return [pscustomobject]$res
 }
@@ -128,6 +136,8 @@ foreach ($x in @($a,$b)) {
 Write-Host ''
 Write-Host '=== Nivel de acesso ===' -ForegroundColor Cyan
 $a, $b | Select-Object Upn, Licenca, FonteLicenca, Status, UltimoAcesso | Format-Table -AutoSize
+Write-Host ('Grupos por origem (antes do filtro)  antigo: {0}  |  novo: {1}' -f $a.ContagemPorOrigem, $b.ContagemPorOrigem)
+Write-Host ('Filtro de origem aplicado: {0}' -f $OrigemGrupos)
 
 Show-Diff -Titulo 'Entitlements por projeto (projeto :: grupo)' -A $a.Projetos  -B $b.Projetos
 Show-Diff -Titulo 'Grupos (memberof)'                            -A $a.Grupos    -B $b.Grupos
