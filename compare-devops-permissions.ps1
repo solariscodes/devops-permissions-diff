@@ -3,23 +3,24 @@
   Compara permissoes de dois usuarios no Azure DevOps (nivel de acesso, grupos, projetos)
   e, opcionalmente, atribuicoes de Azure RBAC.
 
-.EXAMPLE
-  .\compare-devops-permissions.ps1 -UsuarioAntigo old.user@example.com -UsuarioNovo new.user@example.com -Org https://dev.azure.com/MY-ORG
-  .\compare-devops-permissions.ps1 -UsuarioAntigo ... -UsuarioNovo ... -Org ... -IncluirAzureRbac
-  .\compare-devops-permissions.ps1 -UsuarioAntigo ... -UsuarioNovo ... -Org ... -SaidaCsv C:\Temp\diff.csv
-
 .NOTES
+  Uso: edite o bloco CONFIG abaixo, abra no PowerShell ISE e aperte F5.
   Pre requisitos: az CLI com extensao azure-devops (az extension add --name azure-devops)
   e login ativo (az login) com conta que enxergue os dois usuarios na org.
   Somente leitura. Nao altera nada.
 #>
-param(
-    [Parameter(Mandatory)][string]$UsuarioAntigo,
-    [Parameter(Mandatory)][string]$UsuarioNovo,
-    [Parameter(Mandatory)][string]$Org,
-    [switch]$IncluirAzureRbac,
-    [string]$SaidaCsv
-)
+
+# ===================== CONFIG: edite aqui =====================
+$UsuarioAntigo    = 'COLOQUE_O_UPN_ANTIGO'      # ex: old.user@example.com
+$UsuarioNovo      = 'COLOQUE_O_UPN_NOVO'        # ex: new.user@example.com
+$Org              = 'https://dev.azure.com/COLOQUE_A_ORG'
+$IncluirAzureRbac = $false                      # $true tambem compara Azure RBAC (lento)
+$SaidaCsv         = ''                          # ex: 'C:\Temp\diff.csv' (vazio = nao gera)
+# ==============================================================
+
+if (($UsuarioAntigo + $UsuarioNovo + $Org) -match 'COLOQUE_') {
+    throw 'Preencha o bloco CONFIG no topo do script antes de rodar.'
+}
 
 # SSL corporativo (regra do projeto)
 $env:AZURE_CLI_DISABLE_CONNECTION_VERIFICATION = 1

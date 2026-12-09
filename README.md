@@ -13,14 +13,13 @@ The account used for `az login` must be able to read both users in the organizat
 
 ## Usage
 
+Edit the `CONFIG` block at the top of `compare-devops-permissions.ps1` (old user UPN, new user UPN, org URL), open it in PowerShell ISE and press F5. Or run it from a PowerShell prompt:
+
 ```powershell
-.\compare-devops-permissions.ps1 `
-  -UsuarioAntigo old.user@example.com `
-  -UsuarioNovo new.user@example.com `
-  -Org https://dev.azure.com/MY-ORG
+.\compare-devops-permissions.ps1
 ```
 
-Optional: `-IncluirAzureRbac` (scans all subscriptions, slow) and `-SaidaCsv <path>`.
+Optional in the CONFIG block: `$IncluirAzureRbac = $true` (scans all subscriptions, slow) and `$SaidaCsv = 'C:\Temp\diff.csv'`.
 
 The output lists, per category, what exists only on the old user (missing on the new one), what exists only on the new one, and what they share.
 
