@@ -11,6 +11,13 @@ az login
 
 The account used for `az login` must be able to read both users in the organization.
 
+## Scripts
+
+- `compare-devops-permissions.ps1`: Azure DevOps access level, project entitlements, groups, extensions (optional Azure RBAC).
+- `compare-entra-groups.ps1`: Entra ID (AD) group memberships via Microsoft Graph, with transitive groups, security-only filter and a name regex filter.
+
+Both use the same CONFIG block style (user UPNs at the top).
+
 ## Usage
 
 Edit the `CONFIG` block at the top of `compare-devops-permissions.ps1` (old user UPN, new user UPN, org URL), open it in PowerShell ISE and press F5. Or run it from a PowerShell prompt:
