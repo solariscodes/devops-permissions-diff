@@ -1,0 +1,27 @@
+# devops-permissions-diff
+
+PowerShell script that compares two users' permissions in an Azure DevOps organization (access level, project entitlements, group memberships, extensions) and, optionally, Azure RBAC role assignments. Read only.
+
+## Requirements
+
+```powershell
+az extension add --name azure-devops
+az login
+```
+
+The account used for `az login` must be able to read both users in the organization.
+
+## Usage
+
+```powershell
+.\compare-devops-permissions.ps1 `
+  -UsuarioAntigo old.user@example.com `
+  -UsuarioNovo new.user@example.com `
+  -Org https://dev.azure.com/MY-ORG
+```
+
+Optional: `-IncluirAzureRbac` (scans all subscriptions, slow) and `-SaidaCsv <path>`.
+
+The output lists, per category, what exists only on the old user (missing on the new one), what exists only on the new one, and what they share.
+
+Notes: PIM roles only show up in the RBAC comparison while active. The script sets `AZURE_CLI_DISABLE_CONNECTION_VERIFICATION=1` and `PYTHONHTTPSVERIFY=0` for corporate TLS inspection proxies; remove those lines if you do not need them.
